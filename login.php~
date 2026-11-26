@@ -1,0 +1,48 @@
+
+<?php
+session_start();
+
+if (isset($_SESSION['userid'])) {
+    header("Location: index.php");
+    exit;
+}
+
+$message = $_SESSION['login_message'] ?? "";
+unset($_SESSION['login_message']);
+?>
+
+<!DOCTYPE html>
+<html lang="lt">
+<head>
+    <meta charset="UTF-8">
+    <title>Prisijungimas</title>
+</head>
+<body>
+
+<h2>Prisijungimas</h2>
+
+<?php if ($message): ?>
+    <p><?php echo htmlspecialchars($message); ?></p>
+<?php endif; ?>
+
+<form action="proclogin.php" method="POST">
+
+    <label>El. paštas:</label><br>
+    <input type="email" name="email" required><br><br>
+
+    <label>Slaptažodis:</label><br>
+    <input type="password" name="pass" required><br><br>
+
+    <button type="submit">Prisijungti</button>
+
+</form>
+
+<p>Neturite paskyros?
+    <a href="register.php">Registruotis</a>
+</p>
+
+<a href="index.php">Grįžti į pradžią</a>
+
+</body>
+</html>
+

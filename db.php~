@@ -1,0 +1,10 @@
+
+<?php
+$server = "localhost";
+$db_name = "IT_sys";
+$user = "root";
+$password = "stud";
+
+$db = mysqli_connect($server, $user, $password, $db_name);
+?>
+
