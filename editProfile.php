@@ -1,10 +1,29 @@
+
 <?php
 session_start();
+require_once "db.php";
 
-$back = "index.php";
+if (!isset($_SESSION['userid'])) {
+    header("Location: login.php");
+    exit;
+}
+
+$back = "registeredUser.php";
 
 if (isset($_GET['back'])) {
     $back = $_GET['back'];
+}
+
+$id = (int)$_SESSION['userid'];
+
+$sql = "SELECT * FROM Vartotojas
+        WHERE id_Vartotojas = $id";
+
+$result = mysqli_query($db, $sql);
+$vartotojas = mysqli_fetch_assoc($result);
+
+if (!$vartotojas) {
+    die("Vartotojas nerastas.");
 }
 ?>
 
@@ -71,36 +90,40 @@ if (isset($_GET['back'])) {
 
     <h2>Redaguoti prisijungimo duomenis</h2>
 
-    <form action="#" method="post">
+    <form action="issaugoti.php" method="post">
 
         <label>Vartotojo vardas</label>
-        <input type="text" value="Vardas">
+        <input type="text" name="vardas"
+               value="<?php echo htmlspecialchars($vartotojas['Vardas']); ?>" required>
 
         <label>Vartotojo pavardė</label>
-        <input type="text" value="Pavardė">
+        <input type="text" name="pavarde"
+               value="<?php echo htmlspecialchars($vartotojas['Pavarde']); ?>" required>
 
         <label>El. paštas</label>
-        <input type="email" value="vardas@gmail.com">
+        <input type="email" name="email"
+               value="<?php echo htmlspecialchars($vartotojas['El_pastas']); ?>" required>
 
-        <label>El. paštas</label>
-        <input type="text" value="+3706...">
+        <label>Telefono numeris</label>
+        <input type="text" name="telefonas"
+               value="<?php echo htmlspecialchars($vartotojas['Tel_numeris']); ?>">
 
         <label>Dabartinis slaptažodis</label>
-        <input type="password">
+        <input type="password" name="dabartinis_slaptazodis" required>
 
         <label>Naujas slaptažodis</label>
-        <input type="password">
+        <input type="password" name="naujas_slaptazodis">
 
         <label>Pakartokite naują slaptažodį</label>
-        <input type="password">
+        <input type="password" name="pakartotas_slaptazodis">
 
         <div class="mygtukai">
             <input type="submit" value="Išsaugoti pakeitimus">
 
-        <button type="button"
-                onclick="window.location.href='<?php echo $back; ?>'">
-            Grįžti į paskyrą
-        </button>
+            <button type="button"
+                onclick="window.location.href='<?php echo htmlspecialchars($back, ENT_QUOTES); ?>'">
+                Grįžti į paskyrą
+            </button>
         </div>
 
     </form>
@@ -109,3 +132,4 @@ if (isset($_GET['back'])) {
 
 </body>
 </html>
+

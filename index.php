@@ -8,6 +8,14 @@ if (!isset($_GET['date'])) {
 
 $prevDate = date('Y-m-d', strtotime($date . ' -1 day'));
 $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
+
+$server = "localhost";
+$db = "IT_sys";
+$user = "stud";
+$password = "stud";
+// prisijungimas prie DB
+$dbc=mysqli_connect($server,$user,$password, $db);
+if(!$dbc){ die ("Negaliu prisijungti prie MySQL:"	.mysqli_error($dbc)); }
 ?>
 
 <!DOCTYPE html>
@@ -100,60 +108,30 @@ $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
 
 </div>
 <div class="tvarkarastis">
+<?php
+    $sql = "SELECT * FROM Marsrutas";
+    $result = mysqli_query($dbc, $sql);
 
-    <div class="marsrutas">
-        <h3>Vilnius → Kaunas</h3>
-        <div class="reisai">
-            <div class="reisas"><span class="laikas">06:30</span> - 07:45</div>
-            <div class="reisas"><span class="laikas">09:00</span> - 10:15</div>
-            <div class="reisas"><span class="laikas">15:20</span> - 16:35</div>
-        </div>
-    </div>
-
-    <div class="marsrutas">
-        <h3>Kaunas → Klaipėda</h3>
-        <div class="reisai">
-            <div class="reisas"><span class="laikas">07:10</span> - 10:05</div>
-            <div class="reisas"><span class="laikas">12:00</span> - 14:55</div>
-            <div class="reisas"><span class="laikas">17:30</span> - 20:25</div>
-        </div>
-    </div>
-
-    <div class="marsrutas">
-        <h3>Vilnius → Šiauliai</h3>
-        <div class="reisai">
-            <div class="reisas"><span class="laikas">08:15</span> - 11:00</div>
-            <div class="reisas"><span class="laikas">14:45</span> - 17:30</div>
-            <div class="reisas"><span class="laikas">19:15</span> - 22:00</div>
-        </div>
-    </div>
-
-    <div class="marsrutas">
-        <h3>Šiauliai → Panevėžys</h3>
-        <div class="reisai">
-            <div class="reisas"><span class="laikas">06:45</span> - 08:10</div>
-            <div class="reisas"><span class="laikas">11:30</span> - 12:55</div>
-            <div class="reisas"><span class="laikas">16:40</span> - 18:05</div>
-        </div>
-    </div>
-
-    <div class="marsrutas">
-        <h3>Panevėžys → Vilnius</h3>
-        <div class="reisai">
-            <div class="reisas"><span class="laikas">07:20</span> - 08:50</div>
-            <div class="reisas"><span class="laikas">13:10</span> - 14:40</div>
-            <div class="reisas"><span class="laikas">18:00</span> - 19:30</div>
-        </div>
-    </div>
-
-    <div class="marsrutas">
-        <h3>Klaipėda → Vilnius</h3>
-        <div class="reisai">
-            <div class="reisas"><span class="laikas">05:50</span> - 09:45</div>
-            <div class="reisas"><span class="laikas">10:30</span> - 14:25</div>
-            <div class="reisas"><span class="laikas">16:15</span> - 20:10</div>
-        </div>
-    </div>
+    while ($row = mysqli_fetch_assoc($result)) {
+    $sql_reisai = "SELECT 
+        DATE_FORMAT(Isvykimo_laikas, '%H:%i') AS Isvykimas,
+        DATE_FORMAT(Atvykimo_laikas, '%H:%i') AS Atvykimas
+    FROM Reisas
+    WHERE fk_Marsrutasid_Marsrutas = " . $row['id_Marsrutas'];
+        $result_reisai = mysqli_query($dbc, $sql_reisai);
+        echo "<div class='marsrutas'>
+            <h3>{$row['Pradine_stotele']} → {$row['Galutine_stotele']}</h3>";
+            while($reisas = mysqli_fetch_assoc($result_reisai)){
+                echo "
+                    <div class='reisai'>
+                            <div class='reisas'><span class='laikas'>
+                                {$reisas['Isvykimas']}</span>  - {$reisas['Atvykimas']}
+                            </div>
+                     </div>";
+            }
+        echo "</div>";
+    }
+?>
 
 </div>
 

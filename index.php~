@@ -8,6 +8,14 @@ if (!isset($_GET['date'])) {
 
 $prevDate = date('Y-m-d', strtotime($date . ' -1 day'));
 $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
+
+$server = "localhost";
+$db = "IT_sys";
+$user = "stud";
+$password = "stud";
+// prisijungimas prie DB
+$dbc=mysqli_connect($server,$user,$password, $db);
+if(!$dbc){ die ("Negaliu prisijungti prie MySQL:"	.mysqli_error($dbc)); }
 ?>
 
 <!DOCTYPE html>
@@ -59,7 +67,7 @@ $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
 </head>
 <body>
 
-<h1>Traukinių bilietų užsakymo sistema</h1>
+<h1>Traukinių bilietų užsakymo sistema. Autorius: Dovydas Vaitkevičius</h1>
 
 <?php if (isset($_SESSION['userid'])): ?>
 
@@ -100,6 +108,30 @@ $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
 
 </div>
 <div class="tvarkarastis">
+<?php
+    $sql = "SELECT * FROM Marsrutas";
+    $result = mysqli_query($dbc, $sql);
+
+    while ($row = mysqli_fetch_assoc($result)) {
+    $sql_reisai = "SELECT 
+        DATE_FORMAT(Isvykimo_laikas, '%H:%i') AS Isvykimas,
+        DATE_FORMAT(Atvykimo_laikas, '%H:%i') AS Atvykimas
+    FROM Reisas
+    WHERE fk_Marsrutasid_Marsrutas = " . $row['id_Marsrutas'];
+        $result_reisai = mysqli_query($dbc, $sql_reisai);
+        echo "<div class='marsrutas'>
+            <h3>{$row['Pradine_stotele']} → {$row['Galutine_stotele']}</h3>";
+            while($reisas = mysqli_fetch_assoc($result_reisai)){
+                echo "
+                    <div class='reisai'>
+                            <div class='reisas'><span class='laikas'>
+                                {$reisas['Isvykimas']}</span>  - {$reisas['Atvykimas']}
+                            </div>
+                     </div>";
+            }
+        echo "</div>";
+    }
+?>
 
     <div class="marsrutas">
         <h3>Vilnius → Kaunas</h3>
