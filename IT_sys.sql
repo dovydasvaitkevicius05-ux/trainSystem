@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: localhost:3306
--- Generation Time: Dec 01, 2026 at 10:48 AM
+-- Generation Time: Dec 01, 2026 at 11:25 AM
 -- Server version: 8.0.41-0ubuntu0.24.04.1
 -- PHP Version: 8.3.6
 
@@ -302,16 +302,14 @@ CREATE TABLE `Vartotojas` (
 --
 
 INSERT INTO `Vartotojas` (`El_pastas`, `Slaptazodis`, `Aktyvus`, `Role`, `Vip`, `Vardas`, `Pavarde`, `Tel_numeris`, `id_Vartotojas`) VALUES
-('vaitkevicius@gmail.com', '$2y$10$SwDuXHOqlzUmI5TvzSV4KuEndG58E8aAxVuoa00/SS2dGtnoYHlye', 1, 'user', 0, 'Dovyda', 'Vaitkevicius', '+37062111134', 1),
-('admin@gmail.com', '$2y$10$pjPGfqpQZGG473OIMGSYGuIUvu5MpNq/fZr2aoo1AY9uU8M4lG6/i', 1, 'admin', 0, 'admina', 'admin', '+37062111134', 2),
-('vad@gmail.com', '$2y$10$UiCmo/v7572pzbGZSa98sOv006Omnm/eHq0TjuGGCN5jjxaMUpiQm', 1, 'manager', 0, 'vadybininkas', 'vad', '+37062111134', 3),
-('vart@gmail.com', '$2y$10$EimHI0h.DW0uuJFnEmRPeeoRYQH4SuGPJ4iQEUe3MYFfumFejd4kq', 1, 'user', 0, 'Dovydas', 'Vaitkevicius', '+37062111134', 11),
-('vip@gmail.com', '$2y$10$zUqhUcIjQ2J/zznpyc18redrb/B3b/ifrq4YebBPbJa56bffFW2Ti', 1, 'vipuser', 0, 'vip', 'vip', '+37062111134', 12),
-('test@gmail.com', '$2y$10$NDYc/Ha0G4q3sgjGZ9/efOCi2efCP7bJsW2PyLb6cE9pJG7V0ZJfS', 1, 'vipuser', 0, 'test', 'test', '+37062111134', 13),
-('vartotojas@gmail.com', '$2y$10$SNAYmrQlqmsTj./gX1GUKOM6Qn63vGziUKvJUzsWQ95AFTx5DQcFq', 1, 'manager', 0, 'Dovydas', 'Vartotojas', '+37062111134', 14),
-('test1@gmail.com', '$2y$10$Cp0DqFHntwcPEynFcNop.eHxwYFEdd6saU88FXNsLHVNI63tTMbk6', 1, 'user', 0, 'test1', 'test1', '+37062111134', 15),
-('test2@gmail.com', '$2y$10$IA0nFhXlLX8LNaB6OGtsTOViXKdV5FgcmrQoo6TURNaUVIHV2Q8e6', 1, 'vipuser', 0, 'test3', 'test2', '+37062111134', 16),
-('dovyda@gmail.com', '$2y$10$v4BOHgYANvFjd1PFlyO6MuzG3J1D/j0wMSHz3Fh2V6WcBZzZRvw3a', 1, 'user', 0, 'Dovyda', 'Vaitkevicius', '+37062111134', 17);
+('vartotojas@gmail.com', '$2y$10$SwDuXHOqlzUmI5TvzSV4KuEndG58E8aAxVuoa00/SS2dGtnoYHlye', 1, 'user', 0, 'vartotojas', 'vart', '+37011111134', 1),
+('admin@gmail.com', '$2y$10$pjPGfqpQZGG473OIMGSYGuIUvu5MpNq/fZr2aoo1AY9uU8M4lG6/i', 1, 'admin', 0, 'admina', 'admin', '+37011111134', 2),
+('vad@gmail.com', '$2y$10$UiCmo/v7572pzbGZSa98sOv006Omnm/eHq0TjuGGCN5jjxaMUpiQm', 1, 'manager', 0, 'vadybininkas', 'vad', '+37011111134', 3),
+('vart@gmail.com', '$2y$10$EimHI0h.DW0uuJFnEmRPeeoRYQH4SuGPJ4iQEUe3MYFfumFejd4kq', 1, 'user', 0, 'vart', 'vart', '+37011111134', 11),
+('vip@gmail.com', '$2y$10$zUqhUcIjQ2J/zznpyc18redrb/B3b/ifrq4YebBPbJa56bffFW2Ti', 1, 'vipuser', 0, 'vip', 'vip', '+37011111134', 12),
+('test@gmail.com', '$2y$10$NDYc/Ha0G4q3sgjGZ9/efOCi2efCP7bJsW2PyLb6cE9pJG7V0ZJfS', 1, 'vipuser', 0, 'test', 'test', '+37011111134', 13),
+('test1@gmail.com', '$2y$10$Cp0DqFHntwcPEynFcNop.eHxwYFEdd6saU88FXNsLHVNI63tTMbk6', 1, 'user', 0, 'test1', 'test1', '+37011111134', 15),
+('test2@gmail.com', '$2y$10$IA0nFhXlLX8LNaB6OGtsTOViXKdV5FgcmrQoo6TURNaUVIHV2Q8e6', 1, 'vipuser', 0, 'test3', 'test2', '+37011111134', 16);
 
 --
 -- Indexes for dumped tables
