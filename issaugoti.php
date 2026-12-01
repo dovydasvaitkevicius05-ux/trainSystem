@@ -9,7 +9,7 @@ if (!isset($_SESSION['userid'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: registeredUser.php");
+    header("Location: index.php");
     exit;
 }
 
@@ -99,7 +99,17 @@ try {
     mysqli_query($db, $sql);
 
     echo "Duomenys sėkmingai atnaujinti!";
-    echo "<br><a href='registeredUser.php'>Grįžti į paskyrą</a>";
+    if ($_SESSION['role'] == 'manager') {
+        $header = "manager.php";
+    } 
+    elseif ($_SESSION['role'] == 'admin'){
+        $header = "admin.php";
+    }elseif ($_SESSION['role'] == 'user'){
+        $header = "registeredUser.php";
+    }else{
+        $header = "vipuser.php";
+    }
+    echo "<br><a href='{$header}'>Grįžti į paskyrą</a>";
 
 } catch (mysqli_sql_exception $e) {
     die("Klaida atnaujinant duomenis: " . $e->getMessage());

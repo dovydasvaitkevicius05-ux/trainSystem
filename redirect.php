@@ -17,6 +17,9 @@ elseif ($_SESSION['role'] === 'manager') {
 elseif ($_SESSION['role'] === 'user') {
     header("Location: registeredUser.php");
 }
+elseif($_SESSION['role'] === 'vipuser'){
+    header("Location: vipuser.php");
+}
 else {
     header("Location: index.php");
 }

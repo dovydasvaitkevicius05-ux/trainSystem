@@ -65,7 +65,7 @@ try {
                 Kaina,
                 Busena,
                 fk_Reiso_ivykisid_Reiso_ivykis,
-                fk_Prisijunges_vartotojasid_Vartotojas
+                fk_Vartotojasid_Vartotojas
             )
             VALUES (NOW(), ?, 'Uzsakytas', ?, ?)
         ");
@@ -97,17 +97,21 @@ try {
 
     unset($_SESSION['krepselis']);
 
-    echo "Bilietai sėkmingai užsakyti!";
+    $_SESSION['pranesimas'] = "Bilietai sėkmingai užsakyti!";
+    $_SESSION['pranesimo_tipas'] = "success";
 
-    echo "<br><a href='registeredUser.php'>Grįžti į paskyrą</a>";
+    header("Location: registeredUser.php");
+    exit;
 
 } catch (Exception $e) {
 
     $dbc->rollback();
 
-    echo "Užsakymas nepavyko: " . htmlspecialchars($e->getMessage());
+    $_SESSION['pranesimas'] = "Užsakymas nepavyko: " . htmlspecialchars($e->getMessage());
+    $_SESSION['pranesimo_tipas'] = "error";
 
-    echo "<br><a href='registeredUser.php'>Grįžti atgal</a>";
+    header("Location: registeredUser.php");
+exit;
 }
 ?>
 

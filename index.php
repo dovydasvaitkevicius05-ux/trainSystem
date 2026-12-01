@@ -1,21 +1,29 @@
 <?php
 session_start();
-if (!isset($_GET['date'])) {
-    $date = date('Y-m-d');
-} else {
-    $date = $_GET['date'];
+
+$dbc = mysqli_connect("localhost", "stud", "stud", "IT_sys");
+
+if (!$dbc) {
+    die("Negaliu prisijungti prie MySQL: " . mysqli_connect_error());
+}
+
+function h($s)
+{
+    return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+}
+
+// ---------- Data (su patikra) ----------
+$date = date('Y-m-d');
+
+if (isset($_GET['date'])) {
+    $d = DateTime::createFromFormat('Y-m-d', $_GET['date']);
+    if ($d && $d->format('Y-m-d') === $_GET['date']) {
+        $date = $_GET['date'];
+    }
 }
 
 $prevDate = date('Y-m-d', strtotime($date . ' -1 day'));
 $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
-
-$server = "localhost";
-$db = "IT_sys";
-$user = "stud";
-$password = "stud";
-// prisijungimas prie DB
-$dbc=mysqli_connect($server,$user,$password, $db);
-if(!$dbc){ die ("Negaliu prisijungti prie MySQL:"	.mysqli_error($dbc)); }
 ?>
 
 <!DOCTYPE html>
@@ -23,6 +31,7 @@ if(!$dbc){ die ("Negaliu prisijungti prie MySQL:"	.mysqli_error($dbc)); }
 <head>
     <meta charset="UTF-8">
     <title>Traukinių bilietų užsakymo sistema</title>
+
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -67,73 +76,90 @@ if(!$dbc){ die ("Negaliu prisijungti prie MySQL:"	.mysqli_error($dbc)); }
 </head>
 <body>
 
-<h1>Traukinių bilietų užsakymo sistema. Autorius: Dovydas Vaitkevičius</h1>
+    <h1>Traukinių bilietų užsakymo sistema. Autorius: Dovydas Vaitkevičius</h1>
 
-<?php if (isset($_SESSION['userid'])): ?>
+    <?php if (isset($_SESSION['userid'])): ?>
 
-    <p>Sveiki sugrįžę!</p>
+        <p>Sveiki sugrįžę!</p>
 
-    <a href="redirect.php">Mano paskyra</a><br><br>
-    <a href="logout.php">Atsijungti</a>
+        <a href="redirect.php">Mano paskyra</a><br><br>
+        <a href="logout.php">Atsijungti</a>
 
-<?php else: ?>
+    <?php else: ?>
 
-        <button type="button"
-                onclick="window.location.href='login.php'">
+        <button type="button" onclick="window.location.href='login.php'">
             Prisijungti
         </button><br><br>
-        <button type="button"
-                onclick="window.location.href='register.php'">
+        <button type="button" onclick="window.location.href='register.php'">
             Registruotis
         </button>
 
-<?php endif; ?>
+    <?php endif; ?>
 
-<hr>
+    <hr>
 
-<h2>Traukinių tvarkaraštis</h2>
-<div style="text-align:center; margin-bottom:20px;">
+    <h2>Traukinių tvarkaraštis <?= date('d.m.Y', strtotime($date)) ?></h2>
 
-    <a href="?date=<?php echo $prevDate; ?>">
-        <button>&lt;-</button>
-    </a>
+    <div style="text-align:center; margin-bottom:20px;">
 
-    <input type="date"
-           value="<?php echo $date; ?>"
-           onchange="window.location='?date=' + this.value;">
+        <a href="?date=<?= h($prevDate) ?>">
+            <button>&lt;-</button>
+        </a>
 
-    <a href="?date=<?php echo $nextDate; ?>">
-        <button>-&gt;</button>
-    </a>
+        <input type="date"
+               value="<?= h($date) ?>"
+               onchange="window.location='?date=' + this.value;">
 
-</div>
-<div class="tvarkarastis">
-<?php
-    $sql = "SELECT * FROM Marsrutas";
-    $result = mysqli_query($dbc, $sql);
+        <a href="?date=<?= h($nextDate) ?>">
+            <button>-&gt;</button>
+        </a>
 
-    while ($row = mysqli_fetch_assoc($result)) {
-    $sql_reisai = "SELECT 
-        DATE_FORMAT(Isvykimo_laikas, '%H:%i') AS Isvykimas,
-        DATE_FORMAT(Atvykimo_laikas, '%H:%i') AS Atvykimas
-    FROM Reisas
-    WHERE fk_Marsrutasid_Marsrutas = " . $row['id_Marsrutas'];
-        $result_reisai = mysqli_query($dbc, $sql_reisai);
-        echo "<div class='marsrutas'>
-            <h3>{$row['Pradine_stotele']} → {$row['Galutine_stotele']}</h3>";
-            while($reisas = mysqli_fetch_assoc($result_reisai)){
-                echo "
-                    <div class='reisai'>
-                            <div class='reisas'><span class='laikas'>
-                                {$reisas['Isvykimas']}</span>  - {$reisas['Atvykimas']}
-                            </div>
-                     </div>";
-            }
-        echo "</div>";
-    }
-?>
+    </div>
 
-</div>
+    <div class="tvarkarastis">
+        <?php
+        $marsrutai = mysqli_query($dbc, "SELECT * FROM Marsrutas");
+
+        // Reisų užklausą paruošiame vieną kartą prieš ciklą
+        $stmtReisai = $dbc->prepare("
+            SELECT
+                DATE_FORMAT(Isvykimo_laikas, '%H:%i') AS Isvykimas,
+                DATE_FORMAT(Atvykimo_laikas, '%H:%i') AS Atvykimas
+            FROM Reisas
+            WHERE fk_Marsrutasid_Marsrutas = ?
+              AND Patvirtintas = 1
+            ORDER BY Isvykimo_laikas
+        ");
+
+        while ($marsrutas = mysqli_fetch_assoc($marsrutai)) {
+            $marsrutoId = (int)$marsrutas['id_Marsrutas'];
+
+            $stmtReisai->bind_param("i", $marsrutoId);
+            $stmtReisai->execute();
+            $reisai = $stmtReisai->get_result();
+            ?>
+
+            <div class="marsrutas">
+                <h3><?= h($marsrutas['Pradine_stotele']) ?> → <?= h($marsrutas['Galutine_stotele']) ?></h3>
+
+                <?php if ($reisai->num_rows === 0): ?>
+                    <p>Reisų šiam maršrutui nėra</p>
+                <?php endif; ?>
+
+                <?php while ($reisas = $reisai->fetch_assoc()): ?>
+                    <div class="reisai">
+                        <div class="reisas">
+                            <span class="laikas"><?= h($reisas['Isvykimas']) ?></span>
+                            - <?= h($reisas['Atvykimas']) ?>
+                        </div>
+                    </div>
+                <?php endwhile; ?>
+            </div>
+
+            <?php
+        }
+        ?>
+    </div>
 
 </body>
 </html>

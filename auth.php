@@ -28,5 +28,19 @@ function tikrintiRole($role) {
     }
 }
 
+// Išsiunčia pranešimą visiems aktyviems VIP klientams
+function pranestiVipams($dbc, $tekstas) {
+    $tekstas = mb_substr($tekstas, 0, 255);
+
+    $stmt = $dbc->prepare("
+        INSERT INTO Pranesimas (Tekstas, Data, fk_Vartotojasid_Vartotojas)
+        SELECT ?, NOW(), id_Vartotojas
+        FROM Vartotojas
+        WHERE Role = 'vipuser' AND Aktyvus = 1
+    ");
+    $stmt->bind_param("s", $tekstas);
+    $stmt->execute();
+}
+
 ?>
 

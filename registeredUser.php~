@@ -1,5 +1,7 @@
 <?php
 session_start();
+require_once "auth.php";
+tikrintiRole('user');
 
 // Pranesimas, jei pavyko arba nepavyko atlikti uzsakyma
 $popupPranesimas = '';
@@ -24,11 +26,7 @@ $prevDate = date('Y-m-d', strtotime($date . ' -1 day'));
 $nextDate = date('Y-m-d', strtotime($date . ' +1 day'));
 
 // prisijungimas prie DB
-$server   = "localhost";
-$db       = "IT_sys";
-$user     = "stud";
-$password = "stud";
-$dbc = mysqli_connect($server, $user, $password, $db);
+$dbc = mysqli_connect("localhost", "stud", "stud", "IT_sys");
 if (!$dbc) {
     die("Negaliu prisijungti prie MySQL:" . mysqli_error($dbc));
 }
@@ -39,54 +37,55 @@ $sql    = "SELECT * FROM Reisas";
 $result = mysqli_query($dbc, $sql);
 
 while ($reisas = mysqli_fetch_assoc($result)) {
-
     $reisoId = $reisas['id_Reisas'];
+    if($reisas['Patvirtintas'] != 0){
 
-    // Patikriname, ar šios dienos reiso įvykis jau egzistuoja
-    $stmt = $dbc->prepare("
-        SELECT id_Reiso_ivykis
-        FROM Reiso_ivykis
-        WHERE fk_Reisasid_Reisas = ?
-          AND Isvykimo_data = ?
-    ");
-
-    $stmt->bind_param("is", $reisoId, $date);
-    $stmt->execute();
-
-    $tikrinimas = $stmt->get_result();
-
-    // Jeigu tokio įrašo nėra, sukuriame
-    if ($tikrinimas->num_rows == 0) {
-
-        $stmt2 = $dbc->prepare("
-            INSERT INTO Reiso_ivykis (
-                Isvykimo_data,
-                Atvykimo_data,
-                Vietu_skaicius,
-                Bazine_kaina,
-                fk_Reisasid_Reisas
-            )
-            VALUES (?, ?, ?, ?, ?)
+        // Patikriname, ar šios dienos reiso įvykis jau egzistuoja
+        $stmt = $dbc->prepare("
+            SELECT id_Reiso_ivykis
+            FROM Reiso_ivykis
+            WHERE fk_Reisasid_Reisas = ?
+              AND Isvykimo_data = ?
         ");
 
-        $atvykimoData = $date;
-        $vietos       = $reisas['Vietu_skaicius'];
-        $kaina        = $reisas['Bazine_kaina'];
+        $stmt->bind_param("is", $reisoId, $date);
+        $stmt->execute();
 
-        $stmt2->bind_param(
-            "ssidi",
-            $date,
-            $atvykimoData,
-            $vietos,
-            $kaina,
-            $reisoId
-        );
+        $tikrinimas = $stmt->get_result();
 
-        $stmt2->execute();
-        $stmt2->close();
-    }
+        // Jeigu tokio įrašo nėra, sukuriame
+        if ($tikrinimas->num_rows == 0) {
+
+            $stmt2 = $dbc->prepare("
+                INSERT INTO Reiso_ivykis (
+                    Isvykimo_data,
+                    Atvykimo_data,
+                    Vietu_skaicius,
+                    Bazine_kaina,
+                    fk_Reisasid_Reisas
+                )
+                VALUES (?, ?, ?, ?, ?)
+            ");
+
+            $atvykimoData = $date;
+            $vietos       = $reisas['Vietu_skaicius'];
+            $kaina        = $reisas['Bazine_kaina'];
+
+            $stmt2->bind_param(
+                "ssidi",
+                $date,
+                $atvykimoData,
+                $vietos,
+                $kaina,
+                $reisoId
+            );
+
+            $stmt2->execute();
+            $stmt2->close();
+        }
 
     $stmt->close();
+    }
 }
 
 // Jei sesijoje nera krepselio - jis yra tuscias
@@ -394,6 +393,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             $sql_reisai = "
                 SELECT
+                    rs.Patvirtintas,
                     ri.id_Reiso_ivykis,
                     ri.Isvykimo_data,
                     ri.Vietu_skaicius,
@@ -412,34 +412,40 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             echo "
             <div class='marsrutas'>
                 <h3>{$row['Pradine_stotele']} → {$row['Galutine_stotele']}</h3>";
+            $kiekis = mysqli_num_rows($result_reisai);
+            if($kiekis > 0){
+                while ($reisas = mysqli_fetch_assoc($result_reisai)) {
+                    if ($reisas['Patvirtintas'] == 1){
 
-            while ($reisas = mysqli_fetch_assoc($result_reisai)) {
+                        $mygtukoBusena = ($reisas['Vietu_skaicius'] <= 0) ? 'disabled' : '';
 
-                $mygtukoBusena = ($reisas['Vietu_skaicius'] <= 0) ? 'disabled' : '';
+                        echo "
+                        <div class='reisas'>
+                            <div class='laikas'>
+                                {$reisas['Isvykimas']} - {$reisas['Atvykimas']}
+                            </div>
 
-                echo "
-                <div class='reisas'>
-                    <div class='laikas'>
-                        {$reisas['Isvykimas']} - {$reisas['Atvykimas']}
-                    </div>
+                            <div class='kaina'>
+                                Kaina: {$reisas['Bazine_kaina']} €
+                            </div>
 
-                    <div class='kaina'>
-                        Kaina: {$reisas['Bazine_kaina']} €
-                    </div>
+                            <div>
+                                Laisvų vietų: {$reisas['Vietu_skaicius']}
+                            </div>
 
-                    <div>
-                        Laisvų vietų: {$reisas['Vietu_skaicius']}
-                    </div>
+                            <form method='POST'>
+                                <input type='hidden' name='veiksmas' value='prideti'>
+                                <input type='hidden' name='reiso_id' value='{$reisas['id_Reiso_ivykis']}'>
 
-                    <form method='POST'>
-                        <input type='hidden' name='veiksmas' value='prideti'>
-                        <input type='hidden' name='reiso_id' value='{$reisas['id_Reiso_ivykis']}'>
-
-                        <button type='submit' {$mygtukoBusena}>
-                            Įdėti į krepšelį
-                        </button>
-                    </form>
-                </div>";
+                                <button type='submit' {$mygtukoBusena}>
+                                    Įdėti į krepšelį
+                                </button>
+                            </form>
+                        </div>";
+                    }
+                }
+            }else{
+                echo "Reisų šiam maršrutui nėra";                
             }
 
             echo "</div>";
@@ -471,7 +477,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
                 ON r.fk_Reisasid_Reisas = rs.id_Reisas
             INNER JOIN Marsrutas m
                 ON rs.fk_Marsrutasid_Marsrutas = m.id_Marsrutas
-            WHERE b.fk_Prisijunges_vartotojasid_Vartotojas = " . $_SESSION['userid'];
+            WHERE b.fk_Vartotojasid_Vartotojas = " . (int)$_SESSION['userid'];
 
         $result = mysqli_query($dbc, $sql);
 
@@ -489,7 +495,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $iskrovimoLaikas = strtotime($row['Isvykimo_data'] . ' ' . $row['Isvykimo_laikas']);
             $dabar           = time();
             $likoLaiko       = $iskrovimoLaikas - $dabar;
-            if($row['Busena' == 'Atsauktas']){
+            if($row['Busena'] == 'Atsauktas'){
                 echo "Atšauktas bilietas";
             }elseif ($likoLaiko >= 24 * 60 * 60) {
                 echo "

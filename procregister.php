@@ -37,67 +37,29 @@ if ($pass !== $pass2) {
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
+    $stmt = $db->prepare("SELECT 1 FROM Vartotojas WHERE El_pastas = ?");
+    $stmt->bind_param("s", $email);
+    $stmt->execute();
 
-    $email = mysqli_real_escape_string($db, $email);
-
-    // Tikriname, ar el. paštas jau užregistruotas
-    $sql = "SELECT id_Vartotojas
-            FROM Vartotojas
-            WHERE El_pastas = '$email'";
-
-    $result = mysqli_query($db, $sql);
-
-    if (!$result) {
-        die("Klaida skaitant vartotojų lentelę: " . mysqli_error($conn));
+    if ($stmt->get_result()->num_rows > 0) {
+        $_SESSION['register_message'] = "Toks el. paštas jau užregistruotas.";
+        header("Location: register.php");
+        exit;
     }
 
-    if (mysqli_num_rows($result) > 0) {
-    $_SESSION['register_message'] =
-        "Toks el. paštas jau užregistruotas.";
+    $hash = password_hash($pass, PASSWORD_DEFAULT);
 
-    header("Location: register.php");
+    $stmt = $db->prepare("
+        INSERT INTO Vartotojas (Vardas, Pavarde, El_pastas, Slaptazodis, Tel_numeris, Aktyvus)
+        VALUES (?, ?, ?, ?, ?, 1)
+    ");
+    $stmt->bind_param("sssss", $vardas, $pavarde, $email, $hash, $telefonas);
+    $stmt->execute();
+
+    $_SESSION['register_message'] = "Registracija sėkminga! Galite prisijungti.";
+    header("Location: login.php");
     exit;
-}
 
- // Užšifruojame slaptažodį
-$hash = password_hash($pass, PASSWORD_DEFAULT);
-
-// Apsaugome įvedamus duomenis
-$vardas = mysqli_real_escape_string($db, $vardas);
-$pavarde = mysqli_real_escape_string($db, $pavarde);
-$email = mysqli_real_escape_string($db, $email);
-$telefonas = mysqli_real_escape_string($db, $telefonas);
-$hash = mysqli_real_escape_string($db, $hash);
-
-// Įrašome vartotoją į Vartotojas lentelę
-$sql = "INSERT INTO Vartotojas
-        (Vardas, Pavarde, El_pastas, Slaptazodis, Tel_numeris, Aktyvus)
-        VALUES ('$vardas', '$pavarde', '$email', '$hash', '$telefonas', 1)";
-
-$result = mysqli_query($db, $sql);
-
-if (!$result) {
-    die("Klaida įrašant vartotoją: " . mysqli_error($db));
-}
-
-// Gauname naujo vartotojo ID
-$userId = mysqli_insert_id($db);
-
-// Priskiriame paprasto vartotojo rolę
-$sql = "INSERT INTO Prisijunges_vartotojas (id_Vartotojas)
-        VALUES ($userId)";
-
-$result = mysqli_query($db, $sql);
-
-if (!$result) {
-    die("Klaida priskiriant vartotojo rolę: " . mysqli_error($db));
-}
-
-// Pranešame apie sėkmingą registraciją
-$_SESSION['register_message'] = "Registracija sėkminga! Galite prisijungti.";
-
-header("Location: login.php");
 } catch (mysqli_sql_exception $e) {
     die("Registracijos klaida: " . $e->getMessage());
-
 }

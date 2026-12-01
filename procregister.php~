@@ -98,7 +98,6 @@ $_SESSION['register_message'] = "Registracija sėkminga! Galite prisijungti.";
 
 header("Location: login.php");
 } catch (mysqli_sql_exception $e) {
-    $_SESSION['register_message'] = "Registracijos metu įvyko klaida.";
-    header("Location: register.php");
-    exit;
+    die("Registracijos klaida: " . $e->getMessage());
+
 }

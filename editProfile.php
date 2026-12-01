@@ -3,19 +3,37 @@
 session_start();
 require_once "db.php";
 
+// Patikriname, ar vartotojas prisijungęs
 if (!isset($_SESSION['userid'])) {
     header("Location: login.php");
     exit;
 }
 
-$back = "registeredUser.php";
+// Nustatome puslapį, į kurį grįžti
+$leidziamiPuslapiai = [
+    'index.php',
+    "registeredUser.php",
+    "vipuser.php",
+    "manager.php",
+    "admin.php"
+];
 
-if (isset($_GET['back'])) {
-    $back = $_GET['back'];
+$back = $_GET['back'] ?? "index.php";
+
+if (!in_array($back, $leidziamiPuslapiai, true)) {
+    $back = "index.php";
 }
 
+// Grįžimo mygtuko paspaudimas
+if (isset($_POST['grizti'])) {
+    header("Location: " . $back);
+    exit;
+}
+
+// Gauname prisijungusio vartotojo ID
 $id = (int)$_SESSION['userid'];
 
+// Išrenkame vartotojo duomenis
 $sql = "SELECT * FROM Vartotojas
         WHERE id_Vartotojas = $id";
 
@@ -29,6 +47,7 @@ if (!$vartotojas) {
 
 <!DOCTYPE html>
 <html lang="lt">
+
 <head>
     <meta charset="UTF-8">
     <title>Redaguoti profilį</title>
@@ -86,49 +105,53 @@ if (!$vartotojas) {
 
 <body>
 
-<div class="duomenys">
+    <div class="duomenys">
 
-    <h2>Redaguoti prisijungimo duomenis</h2>
+        <h2>Redaguoti prisijungimo duomenis</h2>
 
-    <form action="issaugoti.php" method="post">
+        <form action="issaugoti.php" method="POST">
 
-        <label>Vartotojo vardas</label>
-        <input type="text" name="vardas"
-               value="<?php echo htmlspecialchars($vartotojas['Vardas']); ?>" required>
+            <label>Vartotojo vardas</label>
+            <input type="text" name="vardas"
+                   value="<?php echo htmlspecialchars($vartotojas['Vardas'], ENT_QUOTES, 'UTF-8'); ?>"
+                   required>
 
-        <label>Vartotojo pavardė</label>
-        <input type="text" name="pavarde"
-               value="<?php echo htmlspecialchars($vartotojas['Pavarde']); ?>" required>
+            <label>Vartotojo pavardė</label>
+            <input type="text" name="pavarde"
+                   value="<?php echo htmlspecialchars($vartotojas['Pavarde'], ENT_QUOTES, 'UTF-8'); ?>"
+                   required>
 
-        <label>El. paštas</label>
-        <input type="email" name="email"
-               value="<?php echo htmlspecialchars($vartotojas['El_pastas']); ?>" required>
+            <label>El. paštas</label>
+            <input type="email" name="email"
+                   value="<?php echo htmlspecialchars($vartotojas['El_pastas'], ENT_QUOTES, 'UTF-8'); ?>"
+                   required>
 
-        <label>Telefono numeris</label>
-        <input type="text" name="telefonas"
-               value="<?php echo htmlspecialchars($vartotojas['Tel_numeris']); ?>">
+            <label>Telefono numeris</label>
+            <input type="text" name="telefonas"
+                   value="<?php echo htmlspecialchars($vartotojas['Tel_numeris'], ENT_QUOTES, 'UTF-8'); ?>">
 
-        <label>Dabartinis slaptažodis</label>
-        <input type="password" name="dabartinis_slaptazodis" required>
+            <label>Dabartinis slaptažodis</label>
+            <input type="password" name="dabartinis_slaptazodis" required>
 
-        <label>Naujas slaptažodis</label>
-        <input type="password" name="naujas_slaptazodis">
+            <label>Naujas slaptažodis</label>
+            <input type="password" name="naujas_slaptazodis">
 
-        <label>Pakartokite naują slaptažodį</label>
-        <input type="password" name="pakartotas_slaptazodis">
+            <label>Pakartokite naują slaptažodį</label>
+            <input type="password" name="pakartotas_slaptazodis">
 
-        <div class="mygtukai">
-            <input type="submit" value="Išsaugoti pakeitimus">
+            <div class="mygtukai">
+                <input type="submit" value="Išsaugoti pakeitimus">
+            </div>
 
-            <button type="button"
-                onclick="window.location.href='<?php echo htmlspecialchars($back, ENT_QUOTES); ?>'">
-                Grįžti į paskyrą
-            </button>
-        </div>
+        </form>
 
-    </form>
+        <form method="POST">
+            <div class="mygtukai">
+                <button type="submit" name="grizti">Grįžti</button>
+            </div>
+        </form>
 
-</div>
+    </div>
 
 </body>
 </html>

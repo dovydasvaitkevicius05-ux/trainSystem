@@ -17,7 +17,6 @@ unset($_SESSION['login_message']);
     <title>Prisijungimas</title>
 
     <style>
-
         body {
             font-family: Arial, sans-serif;
             margin: 40px;
@@ -61,40 +60,38 @@ unset($_SESSION['login_message']);
             color: red;
             font-weight: bold;
         }
-
     </style>
-
 </head>
 <body>
 
-<div class="forma">
+    <div class="forma">
 
-    <h2>Prisijungimas</h2>
+        <h2>Prisijungimas</h2>
 
-    <?php if ($message): ?>
-        <p class="message"><?php echo htmlspecialchars($message); ?></p>
-    <?php endif; ?>
+        <?php if ($message): ?>
+            <p class="message"><?php echo htmlspecialchars($message); ?></p>
+        <?php endif; ?>
 
-    <form action="proclogin.php" method="POST">
+        <form action="proclogin.php" method="POST">
 
-        <label>El. paštas</label>
-        <input type="email" name="email" required>
+            <label>El. paštas</label>
+            <input type="email" name="email" required>
 
-        <label>Slaptažodis</label>
-        <input type="password" name="pass" required>
+            <label>Slaptažodis</label>
+            <input type="password" name="pass" required>
 
-        <button type="submit">Prisijungti</button>
+            <button type="submit">Prisijungti</button>
 
-    </form>
+        </form>
 
-    <p>
-        Neturite paskyros?
-        <a href="register.php">Registruotis</a>
-    </p>
+        <p>
+            Neturite paskyros?
+            <a href="register.php">Registruotis</a>
+        </p>
 
-    <a href="index.php">Grįžti į pradžią</a>
+        <a href="index.php">Grįžti į pradžią</a>
 
-</div>
+    </div>
 
 </body>
 </html>
