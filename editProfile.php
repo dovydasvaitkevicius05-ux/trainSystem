@@ -37,7 +37,7 @@ $id = (int)$_SESSION['userid'];
 $sql = "SELECT * FROM Vartotojas
         WHERE id_Vartotojas = $id";
 
-$result = mysqli_query($db, $sql);
+$result = mysqli_query($dbc, $sql);
 $vartotojas = mysqli_fetch_assoc($result);
 
 if (!$vartotojas) {

@@ -1,6 +1,8 @@
 <?php
 session_start();
 require_once "auth.php";
+require_once "db.php";
+
 tikrintiRole('user');
 
 // Kad SQL klaidos būtų gaudomos per try/catch
@@ -30,8 +32,7 @@ if (empty($_SESSION['krepselis'])) {
 $dbc = null;
 
 try {
-    $dbc = mysqli_connect("localhost", "stud", "stud", "IT_sys");
-
+    
     $vartotojas = (int)$_SESSION['userid'];
 
     $dbc->begin_transaction();

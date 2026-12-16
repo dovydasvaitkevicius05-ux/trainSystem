@@ -1,9 +1,9 @@
 <?php
 session_start();
 require_once "auth.php";
-tikrintiRole('user');
+require_once "db.php";
 
-$dbc = mysqli_connect("localhost", "stud", "stud", "IT_sys");
+tikrintiRole('user');
 
 if (!$dbc) {
     die("Negaliu prisijungti prie MySQL: " . mysqli_connect_error());

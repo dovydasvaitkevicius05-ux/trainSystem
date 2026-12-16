@@ -27,10 +27,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $vartotojas = (int)$_SESSION['userid'];
 
 try {
-    $db->begin_transaction();
+    $dbcc->begin_transaction();
 
     // Užrakiname visus mano rezervuotus bilietus
-    $stmt = $db->prepare("
+    $stmt = $dbcc->prepare("
         SELECT b.id_Bilietas,
                b.Kaina,
                ri.Isvykimo_data,
@@ -69,7 +69,7 @@ try {
     }
 
     // Vietos jau rezervuotos, tad tik keičiame būseną
-    $stmt = $db->prepare("
+    $stmt = $dbc->prepare("
         UPDATE Bilietas
         SET Busena = 'Uzsakytas',
             Pirkimo_data = NOW()
@@ -79,16 +79,16 @@ try {
     $stmt->bind_param("i", $vartotojas);
     $stmt->execute();
 
-    $db->commit();
+    $dbc->commit();
 
     baigti("Bilietai sėkmingai užsakyti. Bilietų skaičius: " . count($bilietai) . ", bendra suma: $suma €.");
 
 } catch (VartotojoKlaida $e) {
-    $db->rollback();
+    $dbc->rollback();
     baigti("Užsakymas nepavyko: " . $e->getMessage());
 
 } catch (Exception $e) {
-    $db->rollback();
+    $dbc->rollback();
     error_log($e->getMessage());
     baigti("Įvyko klaida, užsakymas neįvykdytas. Bandykite dar kartą.");
 }

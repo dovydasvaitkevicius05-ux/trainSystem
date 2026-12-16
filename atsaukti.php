@@ -34,10 +34,10 @@ $bilietoId   = (int)($_POST['bilieto_id'] ?? 0);
 $vartotojoId = (int)$_SESSION['userid'];
 
 try {
-    $db->begin_transaction();
+    $dbc->begin_transaction();
 
     // Gauname bilieto informaciją ir užrakiname jį
-    $stmt = $db->prepare("
+    $stmt = $dbc->prepare("
         SELECT b.fk_Reiso_ivykisid_Reiso_ivykis AS ivykis_id,
                ri.Isvykimo_data,
                rs.Isvykimo_laikas,
@@ -73,7 +73,7 @@ try {
     }
 
     // Grąžiname laisvą vietą
-    $stmt = $db->prepare("
+    $stmt = $dbc->prepare("
         UPDATE Reiso_ivykis
         SET Vietu_skaicius = Vietu_skaicius + 1
         WHERE id_Reiso_ivykis = ?
@@ -82,7 +82,7 @@ try {
     $stmt->execute();
 
     // Pakeičiame bilieto būseną
-    $stmt = $db->prepare("
+    $stmt = $dbc->prepare("
         UPDATE Bilietas
         SET Busena = 'Atsauktas'
         WHERE id_Bilietas = ?
@@ -91,16 +91,16 @@ try {
     $stmt->bind_param("ii", $bilietoId, $vartotojoId);
     $stmt->execute();
 
-    $db->commit();
+    $dbc->commit();
 
     baigti("Bilietas $aprasas sėkmingai atšauktas.", $grizti);
 
 } catch (VartotojoKlaida $e) {
-    $db->rollback();
+    $dbc->rollback();
     baigti("Atšaukti nepavyko: " . $e->getMessage(), $grizti);
 
 } catch (Exception $e) {
-    $db->rollback();
+    $dbc->rollback();
     error_log($e->getMessage());
     baigti("Įvyko klaida, bilietas neatšauktas. Bandykite dar kartą.", $grizti);
 }

@@ -1,7 +1,7 @@
 <?php
 session_start();
 
-$dbc = mysqli_connect("localhost", "stud", "stud", "IT_sys");
+require_once "db.php";
 
 if (!$dbc) {
     die("Negaliu prisijungti prie MySQL: " . mysqli_connect_error());

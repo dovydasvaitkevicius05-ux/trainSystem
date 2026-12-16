@@ -20,7 +20,7 @@ if ($email === '' || $pass === '') {
 }
 
 try {
-    $stmt = $db->prepare("
+    $stmt = $dbc->prepare("
         SELECT id_Vartotojas, El_pastas, Slaptazodis, Aktyvus, Role
         FROM Vartotojas
         WHERE El_pastas = ?

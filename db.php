@@ -2,10 +2,14 @@
 <?php
 $server = "localhost";
 $db_name = "IT_sys";
-$user = "stud";
-$password = "stud";
+$user = "root";
+$password = "";
 
-$db = mysqli_connect($server, $user, $password, $db_name);
-mysqli_set_charset($db, "utf8mb4");
+$dbc = mysqli_connect($server, $user, $password, $db_name);
+
+if (!$dbc) {
+    die("Database connection failed: " . mysqli_connect_error());
+}
+
+mysqli_set_charset($dbc, "utf8mb4");
 ?>
-

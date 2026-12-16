@@ -37,7 +37,7 @@ if ($pass !== $pass2) {
 mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
 try {
-    $stmt = $db->prepare("SELECT 1 FROM Vartotojas WHERE El_pastas = ?");
+    $stmt = $dbc->prepare("SELECT 1 FROM Vartotojas WHERE El_pastas = ?");
     $stmt->bind_param("s", $email);
     $stmt->execute();
 
@@ -49,7 +49,7 @@ try {
 
     $hash = password_hash($pass, PASSWORD_DEFAULT);
 
-    $stmt = $db->prepare("
+    $stmt = $dbc->prepare("
         INSERT INTO Vartotojas (Vardas, Pavarde, El_pastas, Slaptazodis, Tel_numeris, Aktyvus)
         VALUES (?, ?, ?, ?, ?, 1)
     ");
